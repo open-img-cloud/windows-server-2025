@@ -1,0 +1,5 @@
+# Microsoft updates installed first, in this order, before Windows Update:
+# <sha256>  <URL in the Microsoft Update Catalog>
+# 2026-12 cumulative update, KB5143580 (26100.34034), with its servicing
+# stack update. Its checkpoint, KB5043080, is the level of the ISO.
+63786a3f68c95ad04437bba7010d3f950573ce47fc68f49f15346736a2b4ee52  https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/14a355fc-81e3-421e-8c24-4a900824512a/public/windows11.0-kb5143580-x64_bb20f6fca5282bdfa7e60318a930a73da82e53e8.msu
