@@ -117,7 +117,7 @@ source "qemu" "windows" {
   communicator   = "winrm"
   winrm_username = "Administrator"
   winrm_password = var.build_password
-  winrm_timeout  = "2h"
+  winrm_timeout  = var.winrm_timeout
   winrm_use_ssl  = false
 
   # Last step: generalize. The VM powers itself off when sysprep is done.

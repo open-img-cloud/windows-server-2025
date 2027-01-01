@@ -268,6 +268,8 @@ while time.time() < deadline:
         break
     time.sleep(15)
 else:
+    print(run("powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+              "Get-Partition | Format-Table -AutoSize DiskNumber,PartitionNumber,Offset,Size,Type"))
     sys.exit(f"FAIL: {step} (C: is {out!r} GB on a 60 GB disk)")
 print(f"ok: C: is {out} GB on a 60 GB disk")
 PY

@@ -161,3 +161,9 @@ variable "qmp_socket" {
   default     = ""
   description = "Path of a QMP socket for the build VM (screenshots, debugging). Empty disables QMP."
 }
+
+variable "winrm_timeout" {
+  type        = string
+  default     = "2h"
+  description = "How long to wait for Windows Setup to finish and open WinRM (10 to 20 minutes on a recent host)."
+}
