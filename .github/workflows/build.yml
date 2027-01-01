@@ -109,7 +109,7 @@ jobs:
           python3 -I scripts/ci/screenshots.py "$WORK/qmp.sock" "$WORK/screens" 120 &
           args=(--iso "$WORK"/iso/* --edition "$EDITION" --firmware "$FIRMWARE")
           [ "${{ inputs.updates }}" = "true" ] || args+=(--no-updates)
-          scripts/build.sh "${args[@]}" -- -on-error=abort -var winrm_timeout=45m \
+          scripts/build.sh "${args[@]}" -- -on-error=abort -var winrm_timeout=35m \
             -var "output_dir=$WORK/output" -var memory=8192 -var cpus=4 \
             -var "qmp_socket=$WORK/qmp.sock"
           rm -rf "$WORK/iso"
@@ -120,14 +120,14 @@ jobs:
       - name: Windows Setup logs
         if: failure() && steps.build.outcome == 'failure'
         run: |
-          sudo pkill -x -f 'qemu-system-x86_64.*' || true
+          sudo pkill -9 -f '^[^ ]*qemu-system-x86_64 ' || true
           sleep 3
           sudo apt-get install -y -qq --no-install-recommends libguestfs-tools ntfs-3g
           disk="$WORK/output/$NAME/$NAME.qcow2"
           part=/dev/sda1
           [ "$FIRMWARE" = bios ] || part=/dev/sda3
-          qemu-img info "$disk"
-          sudo guestfish --ro -a "$disk" run : list-filesystems
+          qemu-img info "$disk" || true
+          sudo guestfish --ro -a "$disk" run : list-filesystems || true
           # shellcheck disable=SC2016
           for log in '$WINDOWS.~BT/Sources/Panther/setuperr.log' \
             '$WINDOWS.~BT/Sources/Panther/setupact.log' \
