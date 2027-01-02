@@ -67,10 +67,10 @@ source "qemu" "windows" {
   # Hyper-V enlightenments, the ones Proxmox gives to Windows guests. Without
   # them Windows Setup sometimes froze or crashed on GitHub runners (KVM
   # nested in Hyper-V).
-  cpu_model   = "host,hv_relaxed,hv_vapic,hv_spinlocks=0x1fff,hv_vpindex,hv_runtime,hv_synic,hv_stimer,hv_time,hv_ipi,hv_reset"
-  cpus        = var.cpus
-  memory      = var.memory
-  headless    = var.headless
+  cpu_model = "host,hv_relaxed,hv_vapic,hv_spinlocks=0x1fff,hv_vpindex,hv_runtime,hv_synic,hv_stimer,hv_time,hv_ipi,hv_reset"
+  cpus      = var.cpus
+  memory    = var.memory
+  headless  = var.headless
 
   # Optional QMP socket, used by the CI to take screenshots of the console.
   # Not qmp_enable: Packer stays connected to that socket, and QEMU serves
