@@ -64,7 +64,10 @@ source "qemu" "windows" {
 
   qemu_binary = var.qemu_binary
   accelerator = "kvm"
-  cpu_model   = "host"
+  # Hyper-V enlightenments, the ones Proxmox gives to Windows guests. Without
+  # them Windows Setup sometimes froze or crashed on GitHub runners (KVM
+  # nested in Hyper-V).
+  cpu_model   = "host,hv_relaxed,hv_vapic,hv_spinlocks=0x1fff,hv_vpindex,hv_runtime,hv_synic,hv_stimer,hv_time,hv_ipi,hv_reset"
   cpus        = var.cpus
   memory      = var.memory
   headless    = var.headless
@@ -110,11 +113,9 @@ source "qemu" "windows" {
     "autounattend.xml" = local.autounattend
   }
 
-  # UEFI Windows media ask to "Press any key to boot from CD or DVD" for
-  # 5 seconds. Cover 20 seconds: the firmware is slower on a busy host, and a
-  # missed prompt leaves an empty disk. The up key does nothing in Setup.
-  boot_wait    = local.uefi ? "1s" : "5s"
-  boot_command = local.uefi ? [join("", [for i in range(20) : "<up><wait1s>"])] : []
+  # UEFI Windows media ask to "Press any key to boot from CD or DVD".
+  boot_wait    = local.uefi ? "2s" : "5s"
+  boot_command = local.uefi ? ["<spacebar><wait1s><spacebar><wait1s><spacebar><wait1s><spacebar><wait1s><spacebar>"] : []
 
   communicator   = "winrm"
   winrm_username = "Administrator"

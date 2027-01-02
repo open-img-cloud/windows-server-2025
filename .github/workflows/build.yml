@@ -60,6 +60,8 @@ jobs:
           # The udev rule can be slower than this step: set the mode directly.
           [ -w /dev/kvm ] || sudo chmod 666 /dev/kvm
           test -w /dev/kvm
+          # The CPU differs between runners.
+          lscpu | grep -E 'Model name|Hypervisor|Virtualization'
 
       - name: Install QEMU, OVMF and xorriso
         run: |

@@ -24,6 +24,8 @@ timeout_min="${3:-30}"
 hostname_expected="oic-smoke"
 hostname_config_drive="oic-config-drive"
 metadata_port=8775
+# Hyper-V enlightenments, as in packer/windows.pkr.hcl.
+hyperv=hv_relaxed,hv_vapic,hv_spinlocks=0x1fff,hv_vpindex,hv_runtime,hv_synic,hv_stimer,hv_time,hv_ipi,hv_reset
 
 qemu_binary="$(command -v qemu-system-x86_64 || true)"
 if [ -z "$qemu_binary" ] && [ -x /usr/libexec/qemu-kvm ]; then
@@ -99,7 +101,7 @@ if [ "$firmware" = "uefi" ]; then
     -drive "if=pflash,format=raw,file=$work/vars.fd")
 fi
 
-"$qemu_binary" "${machine[@]}" -accel kvm -cpu host -smp 2 -m 4096 \
+"$qemu_binary" "${machine[@]}" -accel kvm -cpu "host,$hyperv" -smp 2 -m 4096 \
   -drive "file=$work/disk.qcow2,if=virtio,discard=unmap" \
   -drive "file=$work/config-2.iso,media=cdrom,readonly=on" \
   -nic user,model=virtio-net-pci \
