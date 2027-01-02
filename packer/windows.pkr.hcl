@@ -110,9 +110,11 @@ source "qemu" "windows" {
     "autounattend.xml" = local.autounattend
   }
 
-  # UEFI Windows media ask to "Press any key to boot from CD or DVD".
-  boot_wait    = local.uefi ? "2s" : "5s"
-  boot_command = local.uefi ? ["<spacebar><wait1s><spacebar><wait1s><spacebar><wait1s><spacebar><wait1s><spacebar>"] : []
+  # UEFI Windows media ask to "Press any key to boot from CD or DVD" for
+  # 5 seconds. Cover 20 seconds: the firmware is slower on a busy host, and a
+  # missed prompt leaves an empty disk. The up key does nothing in Setup.
+  boot_wait    = local.uefi ? "1s" : "5s"
+  boot_command = local.uefi ? [join("", [for i in range(20) : "<up><wait1s>"])] : []
 
   communicator   = "winrm"
   winrm_username = "Administrator"

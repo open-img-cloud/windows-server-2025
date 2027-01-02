@@ -58,7 +58,9 @@ Write-Host "C: is the last partition, $((Get-Partition -DriveLetter C).Size) byt
 # Release free blocks: the disk is attached with discard=unmap and
 # detect-zeroes=unmap, so zeros turn into holes in the qcow2. Not with
 # Optimize-Volume -ReTrim: it fails on current builds of Windows Server 2025
-# (error 40004) and leaves an image twice as large.
+# (error 40004).
+$v = Get-Volume -DriveLetter C
+Write-Host "C: $([math]::Round(($v.Size - $v.SizeRemaining) / 1GB, 1)) GB used"
 $zero = 'C:\oic-zero.tmp'
 $buffer = New-Object byte[] (4MB)
 $stream = New-Object IO.FileStream($zero, [IO.FileMode]::Create, [IO.FileAccess]::Write, [IO.FileShare]::None, 4096, [IO.FileOptions]::WriteThrough)
