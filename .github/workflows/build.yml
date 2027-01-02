@@ -60,6 +60,8 @@ jobs:
           # The udev rule can be slower than this step: set the mode directly.
           [ -w /dev/kvm ] || sudo chmod 666 /dev/kvm
           test -w /dev/kvm
+          # The CPU differs between runners.
+          lscpu | grep -E 'Model name|Hypervisor|Virtualization'
 
       - name: Install QEMU, OVMF and xorriso
         run: |
@@ -91,6 +93,7 @@ jobs:
           "$RUNNER_TEMP/vault/bin/python" scripts/ci/fetch-vault.py iso.sha256 "$WORK/iso"
 
       - name: Build
+        id: build
         # Packer can hang after its own provisioner timeout (WinRM cancel):
         # end the step instead of waiting for the job limit. Windows can also
         # freeze while it installs updates.
@@ -108,10 +111,34 @@ jobs:
           python3 -I scripts/ci/screenshots.py "$WORK/qmp.sock" "$WORK/screens" 120 &
           args=(--iso "$WORK"/iso/* --edition "$EDITION" --firmware "$FIRMWARE")
           [ "${{ inputs.updates }}" = "true" ] || args+=(--no-updates)
-          scripts/build.sh "${args[@]}" -- -var "output_dir=$WORK/output" -var memory=8192 -var cpus=4 \
+          scripts/build.sh "${args[@]}" -- -on-error=abort -var winrm_timeout=35m \
+            -var "output_dir=$WORK/output" -var memory=8192 -var cpus=4 \
             -var "qmp_socket=$WORK/qmp.sock"
           rm -rf "$WORK/iso"
           ls -l "$WORK/output/$NAME"
+
+      # Windows Setup shows no error code: read its logs on the disk, which
+      # -on-error=abort keeps. During Setup they are in $WINDOWS.~BT.
+      - name: Windows Setup logs
+        if: failure() && steps.build.outcome == 'failure'
+        run: |
+          sudo pkill -9 -f '^[^ ]*qemu-system-x86_64 ' || true
+          sleep 3
+          sudo apt-get install -y -qq --no-install-recommends libguestfs-tools ntfs-3g
+          disk="$WORK/output/$NAME/$NAME.qcow2"
+          part=/dev/sda1
+          [ "$FIRMWARE" = bios ] || part=/dev/sda3
+          qemu-img info "$disk" || true
+          sudo guestfish --ro -a "$disk" run : list-filesystems || true
+          # shellcheck disable=SC2016
+          for log in '$WINDOWS.~BT/Sources/Panther/setuperr.log' \
+            '$WINDOWS.~BT/Sources/Panther/setupact.log' \
+            'Windows/Panther/setuperr.log' 'Windows/Panther/setupact.log'; do
+            echo "::group::$log"
+            sudo guestfish --ro -a "$disk" run : mount-ro "$part" / : \
+              cat "/$log" 2>&1 | tr -d '\000\r' | tail -n 200 || true
+            echo "::endgroup::"
+          done
 
       - name: Boot test
         run: scripts/smoke.sh "$WORK/output/$NAME/$NAME.qcow2" "$FIRMWARE" 40

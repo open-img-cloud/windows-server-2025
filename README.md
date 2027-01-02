@@ -239,9 +239,10 @@ scripts/smoke.sh output/windows-server-2025-standard-bios/windows-server-2025-st
      plan, RDP with NLA, shutdown without logon;
    - `install-cloudbase-init.ps1`: Cloudbase-Init MSI (stable channel)
      and this repository's configuration;
-   - `cleanup.ps1`: component store cleanup, logs, TRIM, and a
-     `SetupComplete.cmd` that removes the build-only WinRM HTTP listener
-     on each instance's first boot.
+   - `cleanup.ps1`: component store cleanup, logs, removal of the
+     recovery partition that Setup adds after C:, zeroing of the free
+     space, and a `SetupComplete.cmd` that removes the build-only WinRM
+     HTTP listener on each instance's first boot.
 4. `sysprep /generalize /oobe /shutdown` with `unattended/Unattend.xml`.
 5. Packer converts the disk to a compressed qcow2 (`disk_compression`)
    and writes its SHA256.
